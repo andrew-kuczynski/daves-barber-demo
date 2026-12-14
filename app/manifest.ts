@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import { tagline } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Dave's Barber Shop",
     short_name: "Dave's Barber",
-    description:
-      "Classic cuts and shaves at Dave's Barber Shop, 1601 Trapelo Rd, Waltham, MA 02451.",
+    // Shared by every page (including /link-test), so it carries no contact info.
+    description: tagline,
     start_url: "/",
     display: "standalone",
     background_color: "#f6ebdf",

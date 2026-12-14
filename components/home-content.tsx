@@ -1,13 +1,15 @@
-const address = {
-  street: "1601 Trapelo Rd",
-  city: "Waltham, MA 02451",
-};
-const email = "gpiynyudnd_1794581723@tfbnw.net";
-const facebook = "https://www.facebook.com/davesbarber123/";
-const instagram = "https://www.instagram.com/davesbarbershop123";
-const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  `${address.street}, ${address.city}`,
-)}`;
+import {
+  address,
+  addressLine2,
+  email,
+  facebook,
+  instagram,
+  mapsUrl,
+  omitNothing,
+  siteJsonLd,
+  tagline,
+  type Omitted,
+} from "@/lib/site";
 
 const card =
   "rounded-xl border border-brand-300/40 bg-gradient-to-br from-surface to-brand-100/50 p-5 shadow-sm shadow-brand-900/10 dark:to-brand-900/40";
@@ -19,9 +21,74 @@ const gallery = [
   { src: "/images/img4.webp", alt: "Dave finishing a cut with a blow dryer" },
 ];
 
-export function HomeContent() {
+// Static class names so Tailwind can see them; keyed by number of visible cards.
+const gridCols: Record<number, string> = {
+  1: "",
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-2 lg:grid-cols-3",
+  4: "sm:grid-cols-2 lg:grid-cols-4",
+};
+
+/**
+ * The home page. Anything in `omit` is left out completely: page content,
+ * links, and structured data. (Head metadata is handled by the route.)
+ */
+export function HomeContent({ omit = omitNothing }: { omit?: Omitted }) {
+  const contactCards = [
+    !omit.has("address") && {
+      label: "Address",
+      body: (
+        <address className="mt-2 not-italic leading-relaxed">
+          <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
+            {address.street}
+            <br />
+            {addressLine2}
+          </a>
+        </address>
+      ),
+    },
+    !omit.has("email") && {
+      label: "Email",
+      body: (
+        <a href={`mailto:${email}`} className="mt-2 block break-all hover:text-accent">
+          {email}
+        </a>
+      ),
+    },
+    !omit.has("facebook") && {
+      label: "Facebook",
+      body: (
+        <a
+          href={facebook}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 block hover:text-accent"
+        >
+          davesbarber123
+        </a>
+      ),
+    },
+    !omit.has("instagram") && {
+      label: "Instagram",
+      body: (
+        <a
+          href={instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 block hover:text-accent"
+        >
+          @davesbarbershop123
+        </a>
+      ),
+    },
+  ].filter((c) => c !== false);
+
   return (
     <main className="flex-1">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd(omit)) }}
+      />
       {/* Hero */}
       <section className="relative h-[70vh] min-h-[420px] w-full overflow-hidden">
         <img
@@ -42,21 +109,25 @@ export function HomeContent() {
             height={462}
             className="mb-6 h-24 w-24 rounded-2xl shadow-lg ring-4 ring-brand-300/60 shadow-brand-900/50 sm:h-32 sm:w-32"
           />
-          <p className="text-sm uppercase tracking-[0.25em] text-brand-200">
-            Waltham, Massachusetts
-          </p>
+          {!omit.has("address") && (
+            <p className="text-sm uppercase tracking-[0.25em] text-brand-200">
+              Waltham, Massachusetts
+            </p>
+          )}
           <h1 className="mt-2 font-serif text-5xl font-bold sm:text-7xl">
             Dave&apos;s Barber Shop
           </h1>
           <p className="mt-4 max-w-xl text-lg text-brand-50/90">
-            Classic cuts, hot-towel shaves, and good conversation.
+            {tagline}
           </p>
-          <a
-            href="#visit"
-            className="mt-6 inline-block rounded-full bg-gradient-to-r from-brand-500 to-brand-700 px-6 py-3 font-medium text-brand-50 shadow-lg shadow-brand-900/40 ring-1 ring-brand-300/40 transition hover:from-brand-400 hover:to-brand-600"
-          >
-            Visit us
-          </a>
+          {contactCards.length > 0 && (
+            <a
+              href="#visit"
+              className="mt-6 inline-block rounded-full bg-gradient-to-r from-brand-500 to-brand-700 px-6 py-3 font-medium text-brand-50 shadow-lg shadow-brand-900/40 ring-1 ring-brand-300/40 transition hover:from-brand-400 hover:to-brand-600"
+            >
+              Visit us
+            </a>
+          )}
         </div>
       </section>
 
@@ -77,7 +148,8 @@ export function HomeContent() {
             <strong className="text-foreground">
               Dave Faeifdagjifjbi Okelolawitz
             </strong>{" "}
-            runs a no-fuss, old-school shop on Trapelo Road. Walk in, grab a
+            runs a no-fuss, old-school shop
+            {!omit.has("address") && " on Trapelo Road"}. Walk in, grab a
             seat, and leave looking sharp — whether it&apos;s a fade, a
             classic scissor cut, or a beard cleanup.
           </p>
@@ -101,72 +173,38 @@ export function HomeContent() {
               />
             ))}
           </div>
-          <p className="mt-8 text-muted">
-            See more fresh cuts on{" "}
-            <a
-              href={instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-accent underline decoration-brand-300 underline-offset-4 hover:text-accent-dark"
-            >
-              Instagram @davesbarbershop123
-            </a>
-          </p>
+          {!omit.has("instagram") && (
+            <p className="mt-8 text-muted">
+              See more fresh cuts on{" "}
+              <a
+                href={instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-accent underline decoration-brand-300 underline-offset-4 hover:text-accent-dark"
+              >
+                Instagram @davesbarbershop123
+              </a>
+            </p>
+          )}
         </div>
       </section>
 
       {/* Visit / Contact */}
-      <section id="visit" className="mx-auto max-w-5xl px-6 py-20">
-        <h2 className="font-serif text-3xl font-bold text-brand-800 after:mt-3 after:block after:h-1 after:w-16 after:rounded-full after:bg-gradient-to-r after:from-brand-500 after:to-brand-300 dark:text-brand-200">Visit us</h2>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <div className={card}>
-            <h3 className="text-sm font-semibold uppercase tracking-widest text-accent">
-              Address
-            </h3>
-            <address className="mt-2 not-italic leading-relaxed">
-              <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
-                {address.street}
-                <br />
-                {address.city}
-              </a>
-            </address>
+      {contactCards.length > 0 && (
+        <section id="visit" className="mx-auto max-w-5xl px-6 py-20">
+          <h2 className="font-serif text-3xl font-bold text-brand-800 after:mt-3 after:block after:h-1 after:w-16 after:rounded-full after:bg-gradient-to-r after:from-brand-500 after:to-brand-300 dark:text-brand-200">Visit us</h2>
+          <div className={`mt-8 grid gap-6 ${gridCols[contactCards.length]}`}>
+            {contactCards.map((c) => (
+              <div key={c.label} className={card}>
+                <h3 className="text-sm font-semibold uppercase tracking-widest text-accent">
+                  {c.label}
+                </h3>
+                {c.body}
+              </div>
+            ))}
           </div>
-          <div className={card}>
-            <h3 className="text-sm font-semibold uppercase tracking-widest text-accent">
-              Email
-            </h3>
-            <a href={`mailto:${email}`} className="mt-2 block break-all hover:text-accent">
-              {email}
-            </a>
-          </div>
-          <div className={card}>
-            <h3 className="text-sm font-semibold uppercase tracking-widest text-accent">
-              Facebook
-            </h3>
-            <a
-              href={facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 block hover:text-accent"
-            >
-              davesbarber123
-            </a>
-          </div>
-          <div className={card}>
-            <h3 className="text-sm font-semibold uppercase tracking-widest text-accent">
-              Instagram
-            </h3>
-            <a
-              href={instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 block hover:text-accent"
-            >
-              @davesbarbershop123
-            </a>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <footer className="bg-gradient-to-b from-brand-700 to-brand-900 py-10 text-center text-sm text-brand-100">
         <img
